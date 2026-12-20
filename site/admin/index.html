@@ -22,27 +22,27 @@
 <nav class="tabs" id="tabs" hidden>
   <button type="button" data-tab="today" aria-pressed="true"><b>📅</b>اليوم</button>
   <button type="button" data-tab="week" aria-pressed="false"><b>🗓️</b>الأسبوع</button>
-  <button type="button" data-tab="clients" aria-pressed="false"><b>👥</b>الزباين</button>
+  <button type="button" data-tab="clients" aria-pressed="false"><b>👥</b>المتدرّبون</button>
   <button type="button" data-tab="requests" aria-pressed="false"><b>🔔</b><span>الطلبات<span id="rqcount"></span></span></button>
 </nav>
 <script src="../app/config.js"></script>
 <script src="../app/core.js"></script>
 <script>
 const L = 'ar';
-const PAY = { cash: 'كاش', whish: 'Whish', omt: 'OMT', other: 'غير', free: 'مجانية' };
-const PLAN_NAME = n => n == 1 ? 'جلسة تقييم مجانية' : `باقة ${n} جلسات`;
-// رسائل للزبون بلغته (بلا روابط: كل التواصل ع الواتساب)
+const PAY = { cash: 'نقدًا', whish: 'Whish', omt: 'OMT', other: 'أخرى', free: 'مجانية' };
+const PLAN_NAME = n => n == 1 ? 'جلسة تقييم مجانية' : `باقة ${n} ${n > 10 ? 'جلسة' : 'جلسات'}`;
+// رسائل إلى المتدرّب بلغته (دون روابط: كل التواصل عبر واتساب)
 const W = {
   ar: {
-    accepted: (n, first, slots) => `مرحبا ${n}، تثبّتت مواعيدك ✓\n${slots}\nأول جلسة: ${first}\nسامي`,
-    proposed: (n, slots) => `مرحبا ${n}، المواعيد اللي طلبتها ما بتزبط كلها. بقترح:\n${slots}\nإذا بتناسبك ردّ عليي "تمام". سامي`,
-    declined: n => `مرحبا ${n}، للأسف ما في عندي محل هالفترة. بس يفضى وقت بخبّرك. سامي`,
-    reminder: (n, d, g) => `مرحبا ${n}، تذكير بجلستنا ${d} بـ${g} 💪`,
-    cancelled: (n, d, mk) => `مرحبا ${n}، اضطريت الغي جلسة ${d}، سوري.${mk ? ` زدتلك جلسة بدالها: ${mk}.` : ''} سامي`,
-    moved: (n, d) => `مرحبا ${n}، نقلت جلستنا لـ ${d}. إذا ما بتزبطك خبّرني. سامي`,
-    added: (n, d) => `مرحبا ${n}، زدتلك جلسة ${d}. سامي`,
-    renew: (n, r) => `مرحبا ${n}، باقي ${r} ${r === 1 ? 'جلسة' : 'جلسات'} بباقتك. بدك نجدّد؟ سامي`,
-    welcome: (n, first, slots) => `مرحبا ${n}، أهلا فيك 💪 هيدي مواعيدك:\n${slots}\nأول جلسة: ${first}\nسامي`,
+    accepted: (n, first, slots) => `مرحبًا ${n}، تم تثبيت مواعيدك ✓\n${slots}\nأول جلسة: ${first}\nسامي`,
+    proposed: (n, slots) => `مرحبًا ${n}، بعض المواعيد التي طلبتها غير متاحة، وأقترح:\n${slots}\nإذا كانت تناسبك فردّ بكلمة "تمام". سامي`,
+    declined: n => `مرحبًا ${n}، أعتذر، لا تتوفر لديّ مواعيد في هذه الفترة. سأبلغك عندما يتاح وقت. سامي`,
+    reminder: (n, d, g) => `مرحبًا ${n}، تذكير بجلستنا ${d} في ${g} 💪 سامي`,
+    cancelled: (n, d, mk) => `مرحبًا ${n}، اضطررت إلى إلغاء جلسة ${d}، وأعتذر عن ذلك.${mk ? ` أضفت لك جلسة بدلًا منها: ${mk}.` : ''} سامي`,
+    moved: (n, d) => `مرحبًا ${n}، نقلت جلستنا إلى ${d}. إذا لم يناسبك الموعد فأخبرني. سامي`,
+    added: (n, d) => `مرحبًا ${n}، أضفت لك جلسة ${d}. سامي`,
+    renew: (n, r) => `مرحبًا ${n}، بقي ${r} ${r === 1 ? 'جلسة' : 'جلسات'} في باقتك. هل ترغب في التجديد؟ سامي`,
+    welcome: (n, first, slots) => `مرحبًا ${n}، أهلًا بك 💪 هذه مواعيدك:\n${slots}\nأول جلسة: ${first}\nسامي`,
   },
   en: {
     accepted: (n, first, slots) => `Hi ${n}, your sessions are booked ✓\n${slots}\nFirst session: ${first}\nSam`,
@@ -76,24 +76,24 @@ function setTab(x) {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
 function sheet(inner) {
-  const bg = el(`<div class="sheet-bg"><div class="sheet">${inner}<button class="btn text" type="button" data-close>سكّر</button></div></div>`);
+  const bg = el(`<div class="sheet-bg"><div class="sheet">${inner}<button class="btn text" type="button" data-close>إغلاق</button></div></div>`);
   bg.onclick = e => { if (e.target === bg || e.target.hasAttribute('data-close')) bg.remove(); };
   document.body.appendChild(bg); return bg;
 }
 function handoff(title, phone, text) {
-  sheet(`<h3>${title}</h3><p class="sub">آخر خطوة: ابعت الرسالة للزبون.</p><div class="msg">${esc(text)}</div>
-    <a class="btn wa" href="${waLink(phone, text)}" target="_blank" rel="noopener">ابعت ع الواتساب</a>`);
+  sheet(`<h3>${title}</h3><p class="sub">الخطوة الأخيرة: أرسل الرسالة إلى المتدرّب.</p><div class="msg">${esc(text)}</div>
+    <a class="btn wa" href="${waLink(phone, text)}" target="_blank" rel="noopener">أرسل عبر واتساب</a>`);
 }
 async function show() {
   const v = $('#view');
-  if (!key) { v.innerHTML = `<div class="empty"><h1>جدول المدرب</h1><p class="sub">افتح الصفحة من الرابط الخاص اللي وصلك من جابر.</p></div>`; return; }
+  if (!key) { v.innerHTML = `<div class="empty"><h1>جدول المدرب</h1><p class="sub">افتح الصفحة من الرابط الخاص الذي وصلك.</p></div>`; return; }
   v.innerHTML = '<div class="spin">…</div>';
   if (tab === 'today') return showDay();
   if (tab === 'week') return showWeek();
   if (tab === 'requests') return showRequests();
   return showClients();
 }
-function err(r) { return r.error === 'auth' ? 'الرابط الخاص مش شغّال. اطلب رابط جديد من صاحب الموقع.' : 'في مشكلة بالإنترنت. اسحب لتحت أو جرّب كمان مرة.'; }
+function err(r) { return r.error === 'auth' ? 'الرابط الخاص لا يعمل. اطلب رابطًا جديدًا من صاحب الموقع.' : 'توجد مشكلة في الاتصال بالإنترنت. اسحب للأسفل أو حاول مرة أخرى.'; }
 
 // تحذيرات يوم كامل: بين كل جلستين متتاليتين
 function dayWarnings(list) {
@@ -112,27 +112,27 @@ async function showDay() {
   today = r.now.slice(0, 10); day = r.date; $('#tabs').hidden = false;
   const active = r.sessions.filter(s => s.status === 'scheduled').length;
   const warns = dayWarnings(r.sessions);
-  let h = `<div class="top"><button class="langbtn" type="button" id="prev" aria-label="اليوم اللي قبل">›</button>
-    <div class="center"><span class="sub small">${day === today ? 'اليوم' : day === addDays(today, 1) ? 'بكرا' : ''}</span><div style="font-weight:700;font-size:19px">${fmtDate(day, L)}</div></div>
-    <button class="langbtn" type="button" id="next" aria-label="اليوم اللي بعد">‹</button></div>
-    <div class="center" style="margin-bottom:12px"><span class="pill ${active ? 'green' : 'grey'}">${active} ${active === 1 ? 'جلسة' : 'جلسات'}</span>${day !== today ? ' <button class="btn text" style="display:inline;width:auto;min-height:0" id="gotoday" type="button">رجوع لليوم</button>' : ''}</div>`;
-  if (!r.sessions.length) h += `<div class="empty">ما في مواعيد ${day === today ? 'اليوم' : 'هالنهار'} 👌</div>`;
+  let h = `<div class="top"><button class="langbtn" type="button" id="prev" aria-label="اليوم السابق">›</button>
+    <div class="center"><span class="sub small">${day === today ? 'اليوم' : day === addDays(today, 1) ? 'غدًا' : ''}</span><div style="font-weight:700;font-size:19px">${fmtDate(day, L)}</div></div>
+    <button class="langbtn" type="button" id="next" aria-label="اليوم التالي">‹</button></div>
+    <div class="center" style="margin-bottom:12px"><span class="pill ${active ? 'green' : 'grey'}">${active} ${active === 1 ? 'جلسة' : 'جلسات'}</span>${day !== today ? ' <button class="btn text" style="display:inline;width:auto;min-height:0" id="gotoday" type="button">العودة إلى اليوم</button>' : ''}</div>`;
+  if (!r.sessions.length) h += `<div class="empty">لا توجد مواعيد ${day === today ? 'اليوم' : 'في هذا اليوم'} 👌</div>`;
   for (const s of r.sessions) {
     const t = s.starts_at.slice(11); const live = s.status === 'scheduled';
     if (warns[s.id]) h += warnHtml(warns[s.id]);
-    const tag = { noshow: '<span class="pill red">غاب · انحسبت</span>', late_cancel: '<span class="pill red">لغى متأخر · انحسبت</span>', cancelled: '<span class="pill grey">انلغت</span>' }[s.status] || '';
+    const tag = { noshow: '<span class="pill red">غياب · محتسبة</span>', late_cancel: '<span class="pill red">إلغاء متأخر · محتسبة</span>', cancelled: '<span class="pill grey">ملغاة</span>' }[s.status] || '';
     h += `<div class="card ${live ? '' : 'muted'}" style="${live ? 'border-inline-start:6px solid #C8F135' : ''}">
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="time">${fmtTime(t, L)}</span>${tag}</div>
       <b style="font-size:17px">${esc(s.name)}</b>
-      <span class="sub small">📍 ${place(s) || 'بلا منطقة'} · باقي ${s.remaining} من ${s.sessions_total}${s.remaining <= 2 ? ' ⚠' : ''}</span>
+      <span class="sub small">📍 ${place(s) || 'دون منطقة'} · المتبقي ${s.remaining} من ${s.sessions_total}${s.remaining <= 2 ? ' ⚠' : ''}</span>
       ${live ? `<div class="row">
         <a class="btn wa" style="min-height:48px;font-size:15px" href="${waLink(s.phone, W[lg(s)].reminder(s.name, fmtAt(s.starts_at, lg(s), today), s.gym))}" target="_blank" rel="noopener">واتساب</a>
-        <button class="btn ghost" type="button" data-act="noshow" data-id="${s.id}">غاب</button>
+        <button class="btn ghost" type="button" data-act="noshow" data-id="${s.id}">غياب</button>
         <button class="btn ghost" type="button" data-act="more" data-id="${s.id}">نقل/إلغاء</button></div>`
-      : s.status === 'cancelled' ? '' : `<div class="row"><button class="btn ghost" type="button" data-act="forgive" data-id="${s.id}">سامحه</button>${s.status === 'noshow' ? `<button class="btn ghost" type="button" data-act="undo" data-id="${s.id}">كان موجود</button>` : ''}</div>`}
+      : s.status === 'cancelled' ? '' : `<div class="row"><button class="btn ghost" type="button" data-act="forgive" data-id="${s.id}">إعفاء</button>${s.status === 'noshow' ? `<button class="btn ghost" type="button" data-act="undo" data-id="${s.id}">كان حاضرًا</button>` : ''}</div>`}
     </div>`;
   }
-  if (r.sessions.length) h += `<p class="sub small center">الجلسة بتنحسب لحالها. اكبس بس إذا غاب أو بدك تنقلها أو تلغيها.</p>`;
+  if (r.sessions.length) h += `<p class="sub small center">تُحتسب الجلسة تلقائيًا. اضغط فقط إذا غاب المتدرّب أو أردت نقل الجلسة أو إلغاءها.</p>`;
   v.innerHTML = h;
   $('#prev').onclick = () => { day = addDays(day, -1); showDay(); };
   $('#next').onclick = () => { day = addDays(day, 1); showDay(); };
@@ -149,25 +149,25 @@ async function showWeek() {
   today = r.now.slice(0, 10); weekStart = r.start; $('#tabs').hidden = false;
   const live = r.sessions.filter(s => s.status === 'scheduled');
   let warnCount = 0;
-  let h = `<div class="top"><button class="langbtn" type="button" id="wprev" aria-label="الأسبوع اللي قبل">›</button>
-    <div class="center"><div style="font-weight:700;font-size:18px">${fmtDate(weekStart, L)}</div><span class="sub small">لـ ${fmtDate(addDays(weekStart, 6), L)}</span></div>
-    <button class="langbtn" type="button" id="wnext" aria-label="الأسبوع اللي بعد">‹</button></div>`;
+  let h = `<div class="top"><button class="langbtn" type="button" id="wprev" aria-label="الأسبوع السابق">›</button>
+    <div class="center"><div style="font-weight:700;font-size:18px">${fmtDate(weekStart, L)}</div><span class="sub small">إلى ${fmtDate(addDays(weekStart, 6), L)}</span></div>
+    <button class="langbtn" type="button" id="wnext" aria-label="الأسبوع التالي">‹</button></div>`;
   let body = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(weekStart, i);
     const list = r.sessions.filter(s => s.starts_at.slice(0, 10) === d);
     const warns = dayWarnings(list); warnCount += Object.keys(warns).length;
     const n = list.filter(s => s.status === 'scheduled').length;
-    body += `<div class="wday"><div class="whead"><b>${fmtDate(d, L, today)}</b><span class="pill ${n ? 'green' : 'grey'}">${n || 'فاضي'}</span></div>`;
+    body += `<div class="wday"><div class="whead"><b>${fmtDate(d, L, today)}</b><span class="pill ${n ? 'green' : 'grey'}">${n || 'فارغ'}</span></div>`;
     for (const s of list) {
       if (warns[s.id]) body += warnHtml(warns[s.id]);
-      const tag = s.status === 'scheduled' ? '' : `<span class="pill red">${s.status === 'noshow' ? 'غاب' : 'لغى متأخر'}</span>`;
-      body += `<button class="wrow ${s.status === 'scheduled' ? '' : 'muted'}" type="button" data-s="${s.id}"><span class="wt">${fmtTime(s.starts_at.slice(11), L)}</span><span class="wn"><b>${esc(s.name)}</b><span class="sub small">📍 ${place(s) || 'بلا منطقة'}</span></span>${tag}</button>`;
+      const tag = s.status === 'scheduled' ? '' : `<span class="pill red">${s.status === 'noshow' ? 'غياب' : 'إلغاء متأخر'}</span>`;
+      body += `<button class="wrow ${s.status === 'scheduled' ? '' : 'muted'}" type="button" data-s="${s.id}"><span class="wt">${fmtTime(s.starts_at.slice(11), L)}</span><span class="wn"><b>${esc(s.name)}</b><span class="sub small">📍 ${place(s) || 'دون منطقة'}</span></span>${tag}</button>`;
     }
     body += `</div>`;
   }
-  h += `<div class="center" style="margin-bottom:12px"><span class="pill ${live.length ? 'green' : 'grey'}">${live.length} جلسة هالأسبوع</span> ${warnCount ? `<span class="pill amber">${warnCount} تنبيه</span>` : ''}</div>` + body;
-  h += `<p class="sub small center">التنبيه بيطلع إذا في جلستين متداخلين، أو المسافة بين منطقتين أطول من الوقت اللي بينهم. المسافات تقريبية.</p>`;
+  h += `<div class="center" style="margin-bottom:12px"><span class="pill ${live.length ? 'green' : 'grey'}">${live.length} جلسة هذا الأسبوع</span> ${warnCount ? `<span class="pill amber">${warnCount} تنبيه</span>` : ''}</div>` + body;
+  h += `<p class="sub small center">يظهر التنبيه إذا تداخلت جلستان، أو إذا كان التنقّل بين منطقتين يحتاج وقتًا أطول من الفاصل بينهما. المسافات تقريبية.</p>`;
   v.innerHTML = h;
   $('#wprev').onclick = () => { weekStart = addDays(weekStart, -7); showWeek(); };
   $('#wnext').onclick = () => { weekStart = addDays(weekStart, 7); showWeek(); };
@@ -175,7 +175,7 @@ async function showWeek() {
   refreshCount();
 }
 
-// يفحص موعد مقترح مقابل جلسات نفس اليوم، ويرجّع التنبيهات
+// يفحص موعدًا مقترحًا مقابل جلسات اليوم نفسه، ويُرجع التنبيهات
 async function checkSlot(date, time, area, exceptId) {
   const r = await A('/api/admin/day?date=' + date); if (!r.ok) return [];
   const cand = { id: -1, starts_at: `${date} ${time}`, area, status: 'scheduled' };
@@ -199,36 +199,36 @@ async function sessionAct(s, act) {
   const refresh = () => show();
   if (act === 'noshow' || act === 'undo' || act === 'forgive') {
     const r = await A('/api/admin/sessions/' + s.id, { action: act });
-    if (!r.ok) return toast('ما زبطت، جرّب كمان مرة');
+    if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى');
     await refresh();
-    if (act === 'noshow') toast(`${s.name}: غاب، وانحسبت الجلسة`, async () => { await A('/api/admin/sessions/' + s.id, { action: 'undo' }); refresh(); });
-    if (act === 'forgive') toast(`سامحت ${s.name}${r.makeup ? '، وزدت جلسة ' + fmtAt(r.makeup, L, today) : ''}`);
+    if (act === 'noshow') toast(`${s.name}: غائب، واحتُسبت الجلسة`, async () => { await A('/api/admin/sessions/' + s.id, { action: 'undo' }); refresh(); });
+    if (act === 'forgive') toast(`أعفيت ${s.name}${r.makeup ? '، وأضفت جلسة ' + fmtAt(r.makeup, L, today) : ''}`);
     return;
   }
   // نقل أو إلغاء
   const bg = sheet(`<h3>${esc(s.name)} · ${fmtAt(s.starts_at, L, today)}</h3>
-    <span class="sub small">📍 ${place(s) || 'بلا منطقة'}</span>
-    <span class="lbl">نقلها لـ</span>
+    <span class="sub small">📍 ${place(s) || 'دون منطقة'}</span>
+    <span class="lbl">نقلها إلى</span>
     <input type="date" id="md" value="${s.starts_at.slice(0, 10)}" min="${today}">
     <select id="mt" style="margin-top:8px">${timeOpts(s.starts_at.slice(11))}</select>
     <span class="lbl">المنطقة</span>${areaField('ma', s.area)}
     <div id="mw"></div>
     <button class="btn lime" type="button" id="mv">انقل الجلسة</button>
     <div style="height:8px"></div>
-    <button class="btn ghost" type="button" id="cx">ألغي الجلسة (ما بتنحسب عليه)</button>`);
+    <button class="btn ghost" type="button" id="cx">ألغِ الجلسة (لن تُحتسب عليه)</button>`);
   wireArea(bg, 'ma');
   const recheck = async () => { const w = await checkSlot($('#md', bg).value, $('#mt', bg).value, areaVal(bg, 'ma'), s.id); $('#mw', bg).innerHTML = w.map(warnHtml).join(''); };
   ['#md', '#mt', '#ma'].forEach(q => $(q, bg).addEventListener('change', recheck));
   $('#mv', bg).onclick = async () => {
     const date = $('#md', bg).value, time = $('#mt', bg).value;
     const r = await A('/api/admin/sessions/' + s.id, { action: 'move', date, time, area: areaVal(bg, 'ma') });
-    bg.remove(); if (!r.ok) return toast('ما زبطت، جرّب كمان مرة');
-    await refresh(); handoff('انتقلت الجلسة ✓', s.phone, W[lang].moved(s.name, fmtAt(r.at, lang, today)));
+    bg.remove(); if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى');
+    await refresh(); handoff('نُقلت الجلسة ✓', s.phone, W[lang].moved(s.name, fmtAt(r.at, lang, today)));
   };
   $('#cx', bg).onclick = async () => {
     const r = await A('/api/admin/sessions/' + s.id, { action: 'cancel' });
-    bg.remove(); if (!r.ok) return toast('ما زبطت، جرّب كمان مرة');
-    await refresh(); handoff('انلغت الجلسة', s.phone, W[lang].cancelled(s.name, when, r.makeup ? fmtAt(r.makeup, lang) : ''));
+    bg.remove(); if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى');
+    await refresh(); handoff('أُلغيت الجلسة', s.phone, W[lang].cancelled(s.name, when, r.makeup ? fmtAt(r.makeup, lang) : ''));
   };
 }
 
@@ -243,8 +243,8 @@ async function showRequests() {
   const r = await A('/api/admin/requests'); const v = $('#view');
   if (!r.ok) { v.innerHTML = `<div class="empty">${err(r)}</div>`; return; }
   reqCache = r; $('#tabs').hidden = false; refreshCount();
-  let h = `<div class="top"><h1 style="margin:0">الطلبات</h1></div><p class="sub small" style="margin-bottom:12px">طلبات وصلت من صفحة الحجز. اللي بتتفق معه ع الواتساب، ضيفه من تبويب الزباين.</p>`;
-  if (!r.requests.length) h += `<div class="empty">ما في طلبات جديدة 👌<br><br><a class="btn ghost" href="${waLink('', 'احجز تمرينك معي من هون: ' + BOOK_URL)}" target="_blank" rel="noopener">ابعت رابط الحجز لحدا</a></div>`;
+  let h = `<div class="top"><h1 style="margin:0">الطلبات</h1></div><p class="sub small" style="margin-bottom:12px">طلبات وصلت من صفحة الحجز. من تتفق معه عبر واتساب، أضفه من تبويب المتدرّبين.</p>`;
+  if (!r.requests.length) h += `<div class="empty">لا توجد طلبات جديدة 👌<br><br><a class="btn ghost" href="${waLink('', 'احجز تمرينك معي من هنا: ' + BOOK_URL)}" target="_blank" rel="noopener">أرسل رابط الحجز إلى شخص ما</a></div>`;
   for (const q of r.requests) {
     const conf = new Set(q.conflicts);
     h += `<div class="card ${q.status === 'pending' ? 'line' : ''}">
@@ -252,9 +252,9 @@ async function showRequests() {
       <span class="sub">${PLAN_NAME(q.plan)} · ${esc(q.gym)}</span>
       <div class="chips">${q.slots.map(s => `<span class="pill ${conf.has(s.wd + '|' + s.time) ? 'amber' : 'grey'}">${slotText(s, L)}${conf.has(s.wd + '|' + s.time) ? ' ⚠ مشغول' : ''}</span>`).join('')}</div>
       ${q.proposal ? `<span class="sub small">اقترحت: ${slotLines(q.proposal, L).replace(/\n/g, '، ')}</span>` : ''}
-      <button class="btn lime" type="button" data-q="${q.id}" data-a="accept" ${conf.size ? 'disabled' : ''}>${q.status === 'pending' ? 'قبول' : 'وافق ع اقتراحي، ثبّت'}</button>
-      <button class="btn ${q.status === 'pending' ? 'dark' : 'ghost'}" type="button" data-q="${q.id}" data-a="propose">${q.status === 'pending' ? 'اقترح وقت تاني' : 'غيّر الاقتراح'}</button>
-      <div class="row"><a class="btn ghost" href="${waLink(q.phone, '')}" target="_blank" rel="noopener">احكيه</a><button class="btn ghost" type="button" data-q="${q.id}" data-a="decline">اعتذار</button></div>
+      <button class="btn lime" type="button" data-q="${q.id}" data-a="accept" ${conf.size ? 'disabled' : ''}>${q.status === 'pending' ? 'قبول' : 'وافق على اقتراحي، ثبّت'}</button>
+      <button class="btn ${q.status === 'pending' ? 'dark' : 'ghost'}" type="button" data-q="${q.id}" data-a="propose">${q.status === 'pending' ? 'اقترح وقتًا آخر' : 'غيّر الاقتراح'}</button>
+      <div class="row"><a class="btn ghost" href="${waLink(q.phone, '')}" target="_blank" rel="noopener">راسله</a><button class="btn ghost" type="button" data-q="${q.id}" data-a="decline">اعتذار</button></div>
     </div>`;
   }
   v.innerHTML = h;
@@ -264,15 +264,15 @@ async function reqAct(q, a) {
   const lang = lg(q);
   if (a === 'accept') {
     const r = await A(`/api/admin/requests/${q.id}/accept`, {});
-    if (!r.ok) return toast('ما زبطت، جرّب كمان مرة');
-    await showRequests(); handoff(`تثبّتت مواعيد ${esc(q.name)} ✓`, q.phone, W[lang].accepted(q.name, fmtAt(r.first, lang), slotLines(q.proposal || q.slots, lang)));
+    if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى');
+    await showRequests(); handoff(`ثُبّتت مواعيد ${esc(q.name)} ✓`, q.phone, W[lang].accepted(q.name, fmtAt(r.first, lang), slotLines(q.proposal || q.slots, lang)));
   }
   if (a === 'decline') {
-    const bg = sheet(`<h3>اعتذار من ${esc(q.name)}؟</h3><p class="sub">الطلب بينشال.</p><button class="btn dark" type="button" id="y">إيه، اعتذر</button>`);
+    const bg = sheet(`<h3>الاعتذار من ${esc(q.name)}؟</h3><p class="sub">سيُحذف الطلب.</p><button class="btn dark" type="button" id="y">نعم، اعتذر</button>`);
     $('#y', bg).onclick = async () => {
       const r = await A(`/api/admin/requests/${q.id}/decline`, {}); bg.remove();
-      if (!r.ok) return toast('ما زبطت، جرّب كمان مرة');
-      await showRequests(); handoff('انشال الطلب', q.phone, W[lang].declined(q.name));
+      if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى');
+      await showRequests(); handoff('حُذف الطلب', q.phone, W[lang].declined(q.name));
     };
   }
   if (a === 'propose') {
@@ -281,39 +281,39 @@ async function reqAct(q, a) {
     const cur = (q.proposal || q.slots).map(s => ({ ...s }));
     const opt = (wd, sel) => (hours[wd] || []).map(t => { const busy = taken.has(wd + '|' + t) && !own.has(wd + '|' + t); return `<option value="${t}" ${t === sel ? 'selected' : ''} ${busy ? 'disabled' : ''}>${fmtTime(t, L)}${busy ? ' (مشغول)' : ''}</option>`; }).join('');
     const rows = cur.map((s, i) => `<div class="row" style="margin-bottom:8px"><select data-d="${i}">${WEEK_ORDER.map(wd => `<option value="${wd}" ${wd === s.wd ? 'selected' : ''}>${DAYS.ar[wd]}</option>`).join('')}</select><select data-t="${i}">${opt(s.wd, s.time)}</select></div>`).join('');
-    const bg = sheet(`<h3>اقترح على ${esc(q.name)}</h3><p class="sub small">غيّر بس اللي ما بيزبط.</p>${rows}<div class="err" id="pe"></div><button class="btn lime" type="button" id="ps">احفظ الاقتراح</button>`);
+    const bg = sheet(`<h3>اقترح على ${esc(q.name)}</h3><p class="sub small">غيّر فقط ما لا يناسب.</p>${rows}<div class="err" id="pe"></div><button class="btn lime" type="button" id="ps">احفظ الاقتراح</button>`);
     bg.querySelectorAll('[data-d]').forEach(sel => sel.onchange = () => { const i = sel.dataset.d; const tsel = bg.querySelector(`[data-t="${i}"]`); tsel.innerHTML = opt(Number(sel.value), tsel.value); });
     $('#ps', bg).onclick = async () => {
       const slots = cur.map((_, i) => ({ wd: Number(bg.querySelector(`[data-d="${i}"]`).value), time: bg.querySelector(`[data-t="${i}"]`).value }));
-      if (new Set(slots.map(s => s.wd)).size !== slots.length) { $('#pe', bg).textContent = 'كل موعد لازم يكون بيوم مختلف.'; return; }
+      if (new Set(slots.map(s => s.wd)).size !== slots.length) { $('#pe', bg).textContent = 'يجب أن يكون كل موعد في يوم مختلف.'; return; }
       const r = await A(`/api/admin/requests/${q.id}/propose`, { slots });
-      if (!r.ok) { $('#pe', bg).textContent = r.error === 'taken' ? 'في وقت مشغول. اختار غيره.' : 'ما زبطت، جرّب كمان مرة'; return; }
-      bg.remove(); await showRequests(); handoff('انحفظ الاقتراح ✓', q.phone, W[lang].proposed(q.name, slotLines(slots, lang)));
+      if (!r.ok) { $('#pe', bg).textContent = r.error === 'taken' ? 'أحد الأوقات محجوز. اختر غيره.' : 'لم تنجح العملية، حاول مرة أخرى'; return; }
+      bg.remove(); await showRequests(); handoff('حُفظ الاقتراح ✓', q.phone, W[lang].proposed(q.name, slotLines(slots, lang)));
     };
   }
 }
 
-// ---------- الزباين ----------
+// ---------- المتدرّبون ----------
 let clientsCache = null;
 async function showClients() {
   const r = await A('/api/admin/clients'); const v = $('#view');
   if (!r.ok) { v.innerHTML = `<div class="empty">${err(r)}</div>`; return; }
   $('#tabs').hidden = false; today = r.now.slice(0, 10); clientsCache = r.clients;
-  let h = `<div class="top"><h1 style="margin:0">الزباين</h1><span class="pill grey">${r.clients.length} فعّالين</span></div>
-    <button class="btn lime" type="button" id="addc" style="margin-bottom:14px">+ زبون جديد</button>`;
-  if (!r.clients.length) h += `<div class="empty">ما في زباين فعّالين بعد. اكبس «زبون جديد» وحط مواعيده اللي اتفقتوا عليها.</div>`;
+  let h = `<div class="top"><h1 style="margin:0">المتدرّبون</h1><span class="pill grey">${r.clients.length} نشطون</span></div>
+    <button class="btn lime" type="button" id="addc" style="margin-bottom:14px">+ متدرّب جديد</button>`;
+  if (!r.clients.length) h += `<div class="empty">لا يوجد متدرّبون نشطون بعد. اضغط «متدرّب جديد» وأدخل المواعيد التي اتفقتما عليها.</div>`;
   const sorted = r.clients.slice().sort((a, b) => a.remaining - b.remaining);
   for (const c of sorted) {
     const pct = Math.round((c.sessions_total - c.remaining) / c.sessions_total * 100); const low = c.remaining <= 2;
     h += `<div class="card" style="${low ? 'border:2px solid #E3A400' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(c.name)}</b><span class="pill ${low ? 'amber' : 'green'}">باقي ${c.remaining}${low ? ' ⚠' : ''}</span></div>
-      <span class="sub small">📍 ${place(c) || 'بلا منطقة'}</span>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(c.name)}</b><span class="pill ${low ? 'amber' : 'green'}">المتبقي ${c.remaining}${low ? ' ⚠' : ''}</span></div>
+      <span class="sub small">📍 ${place(c) || 'دون منطقة'}</span>
       <div class="bar"><span style="width:${pct}%"></span></div>
-      <div class="stats"><span><b>${c.sessions_total - c.remaining}</b> خلّص</span><span><b>${c.remaining}</b> باقي</span><span style="${c.paid ? '' : 'color:#7A4B00;font-weight:700'}">${c.paid ? 'مدفوعة ✓ ' + (PAY[c.pay_method] || '') : 'مش مدفوعة'}</span></div>
-      <span class="sub small">${PLAN_NAME(c.plan)} · بتخلص ${fmtDate(c.expires_on, L)}${c.next ? ' · الجاية: ' + fmtAt(c.next, L, today) : ''}</span>
-      <div class="row"><button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="card">📸 صورة للزبون</button><button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="add">+ جلسة</button></div>
+      <div class="stats"><span><b>${c.sessions_total - c.remaining}</b> مكتملة</span><span><b>${c.remaining}</b> متبقية</span><span style="${c.paid ? '' : 'color:#7A4B00;font-weight:700'}">${c.paid ? 'مدفوعة ✓ ' + (PAY[c.pay_method] || '') : 'غير مدفوعة'}</span></div>
+      <span class="sub small">${PLAN_NAME(c.plan)} · تنتهي ${fmtDate(c.expires_on, L)}${c.next ? ' · القادمة: ' + fmtAt(c.next, L, today) : ''}</span>
+      <div class="row"><button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="card">📸 صورة للمتدرّب</button><button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="add">+ جلسة</button></div>
       <div class="row">${c.paid ? '' : `<button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="pay">سجّل الدفع</button>`}<button class="btn ghost" type="button" data-c="${c.pkg_id}" data-a="more">المزيد</button></div>
-      ${low ? `<a class="btn wa" style="min-height:46px;font-size:15px" href="${waLink(c.phone, W[lg(c)].renew(c.name, c.remaining))}" target="_blank" rel="noopener">ذكّره يجدّد</a>` : ''}
+      ${low ? `<a class="btn wa" style="min-height:46px;font-size:15px" href="${waLink(c.phone, W[lg(c)].renew(c.name, c.remaining))}" target="_blank" rel="noopener">ذكّره بالتجديد</a>` : ''}
     </div>`;
   }
   v.innerHTML = h;
@@ -322,12 +322,12 @@ async function showClients() {
   refreshCount();
 }
 
-// زبون جديد: سامي بيحط اللي اتفقوا عليه بالواتساب
+// متدرّب جديد: يُدخل سامي ما اتفقا عليه عبر واتساب
 function addClient(pre) {
   const st = { plan: (pre && pre.plan) || 8 };
   const perWeek = () => ({ 1: 1, 8: 2, 12: 3 })[st.plan];
   const slotRows = () => Array.from({ length: perWeek() }, (_, i) => `<div class="row" style="margin-bottom:8px"><select data-d="${i}">${WEEK_ORDER.map((wd, j) => `<option value="${wd}" ${j === i * 2 ? 'selected' : ''}>${DAYS.ar[wd]}</option>`).join('')}</select><select data-t="${i}">${timeOpts('18:00')}</select></div>`).join('');
-  const bg = sheet(`<h3>زبون جديد</h3>
+  const bg = sheet(`<h3>متدرّب جديد</h3>
     <span class="lbl">الاسم</span><input type="text" id="cn" autocomplete="off">
     <span class="lbl">واتساب</span><div class="phone"><span>+${CONFIG.countryCode}</span><input type="tel" id="cp" inputmode="tel" placeholder="50 123 4567"></div>
     <span class="lbl">لغة الرسائل</span><div class="row"><button class="chip" type="button" data-l="ar" aria-pressed="true">عربي</button><button class="chip" type="button" data-l="en" aria-pressed="false">English</button></div>
@@ -336,7 +336,7 @@ function addClient(pre) {
     <span class="lbl">أول يوم</span><input type="date" id="cs" value="${addDays(today, 1)}" min="${today}">
     <span class="lbl">النادي</span><input type="text" id="cg" placeholder="اسم النادي">
     <span class="lbl">المنطقة</span>${areaField('ca', '')}
-    <label class="check"><input type="checkbox" id="cpd"> دفع</label>
+    <label class="check"><input type="checkbox" id="cpd"> تم الدفع</label>
     <select id="cpm" style="display:none;margin-top:8px">${Object.entries(PAY).filter(([k]) => k !== 'free').map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
     <div id="cw"></div><div class="err" id="ce"></div>
     <button class="btn lime" type="button" id="csave">ثبّت المواعيد</button>`);
@@ -349,7 +349,7 @@ function addClient(pre) {
   $('#csave', bg).onclick = async () => {
     const slots = Array.from({ length: perWeek() }, (_, i) => ({ wd: Number(bg.querySelector(`[data-d="${i}"]`).value), time: bg.querySelector(`[data-t="${i}"]`).value }));
     const body = { name: $('#cn', bg).value.trim(), phone: $('#cp', bg).value, lang, plan: st.plan, slots, start: $('#cs', bg).value, gym: $('#cg', bg).value.trim(), area: areaVal(bg, 'ca'), paid: $('#cpd', bg).checked, method: $('#cpm', bg).value };
-    const e = !body.name ? 'اكتب الاسم.' : !/\d{7,}/.test(body.phone.replace(/\D/g, '')) ? 'رقم الواتساب مش مزبوط.' : new Set(slots.map(s => s.wd)).size !== slots.length ? 'كل موعد لازم يكون بيوم مختلف.' : !body.gym ? 'اكتب اسم النادي.' : '';
+    const e = !body.name ? 'اكتب الاسم.' : !/\d{7,}/.test(body.phone.replace(/\D/g, '')) ? 'رقم واتساب غير صحيح.' : new Set(slots.map(s => s.wd)).size !== slots.length ? 'يجب أن يكون كل موعد في يوم مختلف.' : !body.gym ? 'اكتب اسم النادي.' : '';
     $('#ce', bg).textContent = e; if (e) return;
     if (!confirmed) {
       // افحص أول أسبوع مقابل الجدول
@@ -363,62 +363,62 @@ function addClient(pre) {
     $('#csave', bg).disabled = true;
     const r = await A('/api/admin/clients', body);
     $('#csave', bg).disabled = false;
-    if (!r.ok) { $('#ce', bg).textContent = r.error === 'phone' ? 'رقم الواتساب مش مزبوط.' : 'ما زبطت، جرّب كمان مرة'; return; }
+    if (!r.ok) { $('#ce', bg).textContent = r.error === 'phone' ? 'رقم واتساب غير صحيح.' : 'لم تنجح العملية، حاول مرة أخرى'; return; }
     bg.remove(); await showClients();
     const phone = CONFIG.countryCode + body.phone.replace(/\D/g, '').replace(new RegExp('^(00)?' + CONFIG.countryCode), '').replace(/^0/, '');
-    handoff(`انضاف ${esc(body.name)} ✓`, phone, W[lang].welcome(body.name, fmtAt(r.first, lang), slotLines(slots, lang)));
+    handoff(`أُضيف ${esc(body.name)} ✓`, phone, W[lang].welcome(body.name, fmtAt(r.first, lang), slotLines(slots, lang)));
   };
 }
 
 async function clientAct(c, a) {
   if (a === 'card') return cardImage(c);
   if (a === 'add') {
-    const bg = sheet(`<h3>جلسة زيادة لـ ${esc(c.name)}</h3>
+    const bg = sheet(`<h3>جلسة إضافية لـ ${esc(c.name)}</h3>
       <input type="date" id="ad" value="${addDays(today, 1)}" min="${today}"><select id="at" style="margin-top:8px">${timeOpts('18:00')}</select>
       <span class="lbl">المنطقة</span>${areaField('aa', c.area)}
-      <div id="aw"></div><div class="err" id="ae"></div><button class="btn lime" type="button" id="as">زيد الجلسة</button>`);
+      <div id="aw"></div><div class="err" id="ae"></div><button class="btn lime" type="button" id="as">أضف الجلسة</button>`);
     wireArea(bg, 'aa');
     const recheck = async () => { const w = await checkSlot($('#ad', bg).value, $('#at', bg).value, areaVal(bg, 'aa')); $('#aw', bg).innerHTML = w.map(warnHtml).join(''); };
     ['#ad', '#at', '#aa'].forEach(q => $(q, bg).addEventListener('change', recheck)); recheck();
     $('#as', bg).onclick = async () => {
       const r = await A('/api/admin/sessions', { pkg_id: c.pkg_id, date: $('#ad', bg).value, time: $('#at', bg).value, area: areaVal(bg, 'aa') });
-      if (!r.ok) { $('#ae', bg).textContent = 'ما زبطت، جرّب كمان مرة'; return; }
-      bg.remove(); await showClients(); handoff('انضافت الجلسة ✓', c.phone, W[lg(c)].added(c.name, fmtAt(r.at, lg(c), today)));
+      if (!r.ok) { $('#ae', bg).textContent = 'لم تنجح العملية، حاول مرة أخرى'; return; }
+      bg.remove(); await showClients(); handoff('أُضيفت الجلسة ✓', c.phone, W[lg(c)].added(c.name, fmtAt(r.at, lg(c), today)));
     };
     return;
   }
   if (a === 'pay') {
-    const bg = sheet(`<h3>دفع ${esc(c.name)} · $${c.price}</h3><p class="sub">كيف دفع؟</p>${Object.entries(PAY).filter(([k]) => k !== 'free').map(([k, n]) => `<button class="btn ghost" type="button" data-m="${k}">${n}</button>`).join('')}`);
+    const bg = sheet(`<h3>تسجيل دفع ${esc(c.name)} · $${c.price}</h3><p class="sub">ما طريقة الدفع؟</p>${Object.entries(PAY).filter(([k]) => k !== 'free').map(([k, n]) => `<button class="btn ghost" type="button" data-m="${k}">${n}</button>`).join('')}`);
     bg.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
       const r = await A('/api/admin/packages/' + c.pkg_id, { action: 'paid', method: b.dataset.m }); bg.remove();
-      if (!r.ok) return toast('ما زبطت، جرّب كمان مرة'); showClients(); toast('انسجّل الدفع ✓');
+      if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى'); showClients(); toast('سُجّل الدفع ✓');
     });
   }
   if (a === 'more') {
     const bg = sheet(`<h3>${esc(c.name)}</h3>
-      <a class="btn wa" href="${waLink(c.phone, '')}" target="_blank" rel="noopener">احكيه ع الواتساب</a>
+      <a class="btn wa" href="${waLink(c.phone, '')}" target="_blank" rel="noopener">راسله عبر واتساب</a>
       <span class="lbl">النادي والمنطقة</span><input type="text" id="eg" value="${esc(c.gym || '')}" placeholder="اسم النادي">
       <div style="height:8px"></div>${areaField('ea', c.area)}
-      <button class="btn ghost" type="button" id="esave">احفظ (بينطبق ع الجلسات الجاية)</button>
-      ${c.paid && c.pay_method !== 'free' ? `<button class="btn ghost" type="button" id="unpay">شيل علامة الدفع</button>` : ''}
-      <button class="btn ghost" type="button" id="close">سكّر الباقة</button>`);
+      <button class="btn ghost" type="button" id="esave">احفظ (يُطبَّق على الجلسات القادمة)</button>
+      ${c.paid && c.pay_method !== 'free' ? `<button class="btn ghost" type="button" id="unpay">أزل علامة الدفع</button>` : ''}
+      <button class="btn ghost" type="button" id="close">أغلق الباقة</button>`);
     wireArea(bg, 'ea');
-    $('#esave', bg).onclick = async () => { const r = await A('/api/admin/clients/' + c.client_id, { gym: $('#eg', bg).value.trim(), area: areaVal(bg, 'ea') }); if (!r.ok) return toast('اكتب اسم النادي'); bg.remove(); showClients(); toast('انحفظ ✓'); };
+    $('#esave', bg).onclick = async () => { const r = await A('/api/admin/clients/' + c.client_id, { gym: $('#eg', bg).value.trim(), area: areaVal(bg, 'ea') }); if (!r.ok) return toast('اكتب اسم النادي'); bg.remove(); showClients(); toast('حُفظ ✓'); };
     const up = $('#unpay', bg); if (up) up.onclick = async () => { await A('/api/admin/packages/' + c.pkg_id, { action: 'unpaid' }); bg.remove(); showClients(); };
     $('#close', bg).onclick = () => {
       bg.remove();
-      const b2 = sheet(`<h3>سكّر باقة ${esc(c.name)}؟</h3><p class="sub">الجلسات الجاية بتنلغى. استعملها بس إذا خلّص أو وقف.</p><button class="btn dark" type="button" id="y">إيه، سكّرها</button>`);
-      $('#y', b2).onclick = async () => { const r = await A('/api/admin/packages/' + c.pkg_id, { action: 'close' }); b2.remove(); if (!r.ok) return toast('ما زبطت، جرّب كمان مرة'); showClients(); };
+      const b2 = sheet(`<h3>إغلاق باقة ${esc(c.name)}؟</h3><p class="sub">ستُلغى الجلسات القادمة. استخدم هذا الخيار فقط إذا أنهى المتدرّب باقته أو توقّف.</p><button class="btn dark" type="button" id="y">نعم، أغلقها</button>`);
+      $('#y', b2).onclick = async () => { const r = await A('/api/admin/packages/' + c.pkg_id, { action: 'close' }); b2.remove(); if (!r.ok) return toast('لم تنجح العملية، حاول مرة أخرى'); showClients(); };
     };
   }
 }
 
-// ---------- صورة بطاقة الزبون (تنبعت ع الواتساب) ----------
+// ---------- صورة بطاقة المتدرّب (تُرسل عبر واتساب) ----------
 async function cardImage(c) {
   const en = lg(c) === 'en';
   const T = en
     ? { title: 'Your sessions', done: 'Done', left: 'Left', paid: 'Paid ✓', unpaid: 'Not paid yet', ends: 'Package ends', st: { done: '✓', noshow: 'Missed (counted)', late_cancel: 'Late cancel (counted)', next: 'Coming' }, coach: 'Sam · Personal trainer, Your City' }
-    : { title: 'جلساتك', done: 'خلّصت', left: 'باقي', paid: 'مدفوعة ✓', unpaid: 'مش مدفوعة بعد', ends: 'الباقة بتخلص', st: { done: '✓', noshow: 'غياب (انحسبت)', late_cancel: 'إلغاء متأخر (انحسبت)', next: 'جاية' }, coach: 'سامي · مدرّب شخصي، مدينتك' };
+    : { title: 'جلساتك', done: 'المكتملة', left: 'المتبقية', paid: 'مدفوعة ✓', unpaid: 'غير مدفوعة بعد', ends: 'تنتهي الباقة', st: { done: '✓', noshow: 'غياب (محتسبة)', late_cancel: 'إلغاء متأخر (محتسبة)', next: 'قادمة' }, coach: 'سامي · مدرّب شخصي، مدينتك' };
   try { await document.fonts.load('700 40px "IBM Plex Sans Arabic"'); await document.fonts.load('400 30px "IBM Plex Sans Arabic"'); } catch (e) {}
   const list = c.sessions.filter(s => s.status !== 'cancelled');
   const rowsH = Math.min(list.length, 14) * 58;
@@ -453,11 +453,11 @@ async function cardImage(c) {
   const file = new File([blob], `${c.name}.png`, { type: 'image/png' });
   const url = URL.createObjectURL(blob);
   const bg = sheet(`<h3>صورة ${esc(c.name)}</h3><img src="${url}" alt="" style="width:100%;border-radius:10px;border:1px solid #BDBAB0">
-    <button class="btn wa" type="button" id="shr">ابعتها (اختار واتساب)</button><a class="btn ghost" href="${url}" download="${esc(c.name)}.png">احفظ الصورة</a>
-    <p class="sub small">إذا ما طلع واتساب، احفظ الصورة وابعتها من المحادثة مع ${esc(c.name)}.</p>`);
+    <button class="btn wa" type="button" id="shr">أرسلها (اختر واتساب)</button><a class="btn ghost" href="${url}" download="${esc(c.name)}.png">احفظ الصورة</a>
+    <p class="sub small">إذا لم يظهر واتساب، احفظ الصورة وأرسلها من المحادثة مع ${esc(c.name)}.</p>`);
   $('#shr', bg).onclick = async () => {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} }
-    else { toast('جهازك ما بيدعم المشاركة المباشرة. احفظ الصورة وابعتها.'); }
+    else { toast('جهازك لا يدعم المشاركة المباشرة. احفظ الصورة وأرسلها.'); }
   };
 }
 

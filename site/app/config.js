@@ -1,4 +1,4 @@
-// إعداد الموقع: عدّل هالملف بس. Site settings: edit this file only.
+// إعداد الموقع: عدّل هذا الملف فقط. Site settings: edit this file only.
 const CONFIG = {
   api: 'https://coach-api.YOUR-SUBDOMAIN.workers.dev', // Worker URL
   whatsapp: '971500000000',                            // coach WhatsApp, digits only with country code
