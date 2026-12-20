@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>جلساتي مع سامي</title>
+<meta name="theme-color" content="#F3F1EA">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app/app.css">
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top"><a class="logo" href="../">Sam<i>PT</i></a><button class="langbtn" id="lang" type="button">English</button></div>
+  <div id="view"><div class="spin">…</div></div>
+</div>
+<script src="../app/config.js"></script>
+<script src="../app/core.js"></script>
+<script>
+const T = {
+  ar: { other: 'English', hi: n => `أهلا ${n} 👋`, private: 'هيدي صفحتك الخاصة. ما بدك كلمة سر، بس ما تبعت رابطها لحدا.',
+    pending: 'طلبك عند سامي ⏳', pendingS: 'بس يوافق، بتطلعلك جلساتك هون وبيوصلك خبر ع الواتساب.', asked: 'طلبت:',
+    proposed: 'سامي اقترح مواعيد تانية', proposedS: 'إذا بتناسبك اكبس موافقة، وبتتثبّت كل جلساتك.', accept: 'موافقة ✓', other2: 'بدّي وقت تاني',
+    declined: 'سامي اعتذر عن هالطلب', declinedS: 'فيك تبعتله ع الواتساب أو تطلب مواعيد تانية.', newReq: 'اطلب مواعيد تانية',
+    pkg: n => n == 1 ? 'جلسة التقييم المجانية' : `باقة ${n == 8 ? '٨ جلسات' : '١٢ جلسة'}`, left: (r, t) => `باقي <b>${r}</b> من ${t}`, ends: d => `بتخلص ${d}`, paid: 'مدفوعة ✓', unpaid: 'مش مدفوعة بعد',
+    upcoming: 'جلساتك الجاية', none: 'ما في جلسات جاية.', cancel: 'الغي', move: 'غيّر الموعد',
+    cancelT: 'إلغاء الجلسة؟', cancelEarly: 'ما بتنحسب عليك، ومنزيد جلسة بآخر باقتك.', cancelLate: h => `باقي أقل من ${h} ساعة، فالجلسة بتنحسب عليك.`, yes: 'إيه، الغيها', no: 'لا، خليها',
+    cancelled: 'انلغت الجلسة.', makeup: d => `زدنا جلسة: ${d}`, tellCancel: 'خبّر سامي ع الواتساب', bad: 'الرابط مش شغّال. اطلب من سامي رابط جديد.', net: 'في مشكلة بالإنترنت. جرّب كمان مرة.',
+    waOther: n => `مرحبا سامي، أنا ${n}. المواعيد اللي اقترحتها ما بتناسبني، فينا نحكي بوقت تاني؟`,
+    waMove: (n, d) => `مرحبا سامي، أنا ${n}. بدي غيّر موعد جلسة ${d}. أي وقت بيناسبك؟`,
+    waCancel: (n, d) => `مرحبا سامي، أنا ${n}. لغيت جلسة ${d}.`, waAccepted: (n, d) => `مرحبا سامي، أنا ${n}. وافقت ع المواعيد. أول جلسة ${d}.` },
+  en: { other: 'عربي', hi: n => `Hi ${n} 👋`, private: 'This is your private page. No password needed, just don’t share its link.',
+    pending: 'Your request is with Sam ⏳', pendingS: 'Once he accepts, your sessions show here and you get a WhatsApp message.', asked: 'You asked for:',
+    proposed: 'Sam suggested other times', proposedS: 'If they suit you, tap Accept and all your sessions are booked.', accept: 'Accept ✓', other2: 'I need another time',
+    declined: 'Sam couldn’t take this request', declinedS: 'Message him on WhatsApp or ask for other times.', newReq: 'Ask for other times',
+    pkg: n => n == 1 ? 'Free assessment session' : `${n}-session package`, left: (r, t) => `<b>${r}</b> of ${t} left`, ends: d => `Ends ${d}`, paid: 'Paid ✓', unpaid: 'Not paid yet',
+    upcoming: 'Your next sessions', none: 'No upcoming sessions.', cancel: 'Cancel', move: 'Change time',
+    cancelT: 'Cancel this session?', cancelEarly: 'It won’t count, and we add a session at the end of your package.', cancelLate: h => `It’s less than ${h} hours away, so it counts as a session.`, yes: 'Yes, cancel', no: 'No, keep it',
+    cancelled: 'Session cancelled.', makeup: d => `Added a session: ${d}`, tellCancel: 'Tell Sam on WhatsApp', bad: 'This link doesn’t work. Ask Sam for a new one.', net: 'Connection problem. Try again.',
+    waOther: n => `Hi Sam, it's ${n}. The times you suggested don't suit me. Can we talk about another time?`,
+    waMove: (n, d) => `Hi Sam, it's ${n}. I'd like to change my session on ${d}. What time suits you?`,
+    waCancel: (n, d) => `Hi Sam, it's ${n}. I cancelled my session on ${d}.`, waAccepted: (n, d) => `Hi Sam, it's ${n}. I accepted the times. First session ${d}.` },
+};
+let token = (location.hash.match(/t=([A-Za-z0-9]+)/) || [])[1] || '';
+if (token) { try { localStorage.setItem('coachMyToken', token); } catch (e) {} }
+else { try { token = localStorage.getItem('coachMyToken') || ''; } catch (e) {} }
+let lang = localStorage.getItem('coachLangB') === 'en' ? 'en' : 'ar';
+let data = null;
+
+function setLang(l) {
+  lang = l; try { localStorage.setItem('coachLangB', l); } catch (e) {}
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('#lang').textContent = T[l].other; render();
+}
+$('#lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+
+function slotsList(slots) { return WEEK_ORDER.filter(wd => slots.some(s => s.wd === wd)).map(wd => slotText(slots.find(s => s.wd === wd), lang)); }
+function render() {
+  const t = T[lang]; const v = $('#view');
+  if (!data) return;
+  if (!data.ok) { v.innerHTML = `<div class="empty">${data.error === 'network' ? t.net : t.bad}</div>`; return; }
+  const today = data.now.slice(0, 10); const name = data.client.name; const coach = data.coachPhone;
+  let h = `<h1>${t.hi(esc(name))}</h1><p class="sub small">${t.private}</p><div style="height:14px"></div>`;
+  const rq = data.request;
+  if (rq && rq.status === 'pending') {
+    h += `<div class="card line"><span class="pill amber">${t.pending}</span><p class="sub">${t.pendingS}</p><span class="sub small">${t.asked} ${slotsList(rq.slots).join('، ')} · ${esc(rq.gym)}</span></div>`;
+  }
+  if (rq && rq.status === 'proposed') {
+    h += `<div class="card accent"><span class="pill amber">⏳ ${t.proposed}</span>
+      <b style="font-size:17px;line-height:1.6">${slotsList(rq.proposal).join('<br>')}</b>
+      <span class="sub small">${t.asked} ${slotsList(rq.slots).join('، ')}</span>
+      <p class="sub">${t.proposedS}</p>
+      <button class="btn lime" id="acc" type="button">${t.accept}</button>
+      <a class="btn ghost" href="${waLink(coach, t.waOther(name))}">${t.other2}</a></div>`;
+  }
+  if (rq && rq.status === 'declined' && (!data.package || data.package.status !== 'active')) {
+    h += `<div class="card line"><span class="pill grey">${t.declined}</span><p class="sub">${t.declinedS}</p><a class="btn ghost" href="${BOOK_URL}">${t.newReq}</a></div>`;
+  }
+  const p = data.package;
+  if (p && p.status === 'active' && data.stats) {
+    const s = data.stats; const pct = Math.round((p.total - s.remaining) / p.total * 100);
+    h += `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${t.pkg(p.plan)}</b><span class="sub small">${t.ends(fmtDate(p.expires, lang))}</span></div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
+      <div style="display:flex;justify-content:space-between"><span class="sub">${t.left(s.remaining, p.total)}</span><span class="sub small">${p.paid ? t.paid : t.unpaid}</span></div></div>`;
+    h += `<h2>${t.upcoming}</h2>`;
+    if (!s.upcoming.length) h += `<div class="empty">${t.none}</div>`;
+    for (const x of s.upcoming) {
+      const d = fmtAt(x.starts_at, lang, today);
+      h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${d}</b><div class="sub small">${esc(x.gym)}</div></div><span class="pill green">✓</span></div>
+        <div class="row"><a class="btn ghost" href="${waLink(coach, t.waMove(name, d))}">${t.move}</a><button class="btn ghost" type="button" data-cancel="${x.id}" data-at="${x.starts_at}">${t.cancel}</button></div></div>`;
+    }
+  }
+  v.innerHTML = h;
+  const acc = $('#acc');
+  if (acc) acc.onclick = async () => {
+    acc.disabled = true;
+    const r = await api('/api/me/accept', { body: { t: token, requestId: rq.id } });
+    if (!r.ok) { acc.disabled = false; toast(t.net); return; }
+    await load();
+    showSheet(`<h3>✓</h3><a class="btn wa" href="${waLink(coach, t.waAccepted(name, fmtAt(r.first, lang)))}">${t.tellCancel}</a>`);
+  };
+  v.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => confirmCancel(Number(b.dataset.cancel), b.dataset.at));
+}
+function showSheet(inner) {
+  const bg = el(`<div class="sheet-bg"><div class="sheet">${inner}</div></div>`);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  document.body.appendChild(bg); return bg;
+}
+function confirmCancel(id, at) {
+  const t = T[lang];
+  const nowMs = Date.parse(data.now.replace(' ', 'T') + 'Z'); const atMs = Date.parse(at.replace(' ', 'T') + 'Z');
+  const late = (atMs - nowMs) / 3600000 < data.lateCancelHours;
+  const d = fmtAt(at, lang, data.now.slice(0, 10));
+  const bg = showSheet(`<h3>${t.cancelT}</h3><b>${d}</b><p class="sub" style="${late ? 'color:#8A1C0B;font-weight:600' : ''}">${late ? t.cancelLate(data.lateCancelHours) : t.cancelEarly}</p>
+    <button class="btn dark" type="button" id="yes">${t.yes}</button><button class="btn ghost" type="button" id="no">${t.no}</button>`);
+  $('#no', bg).onclick = () => bg.remove();
+  $('#yes', bg).onclick = async () => {
+    $('#yes', bg).disabled = true;
+    const r = await api('/api/me/cancel', { body: { t: token, sessionId: id } });
+    bg.remove();
+    if (!r.ok) { toast(t.net); return; }
+    await load();
+    showSheet(`<h3>${t.cancelled}</h3>${r.makeup ? `<p class="sub">${t.makeup(fmtAt(r.makeup, lang))}</p>` : ''}<a class="btn wa" href="${waLink(data.coachPhone, t.waCancel(data.client.name, d))}">${t.tellCancel}</a>`);
+  };
+}
+async function load() {
+  data = token ? await api('/api/me?t=' + encodeURIComponent(token)) : { ok: false, error: 'link' };
+  if (data.ok && !localStorage.getItem('coachLangB') && data.client.lang === 'en') lang = 'en';
+  setLang(lang);
+}
+if (location.hash) history.replaceState(null, '', location.pathname);
+load();
+</script>
+</body>
+</html>

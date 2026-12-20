@@ -1,0 +1,21 @@
+{
+  // Booking API: Cloudflare Worker + D1
+  "name": "coach-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Optional custom domain:
+  // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "coach-booking", "database_id": "REPLACE_WITH_YOUR_D1_ID" }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://example.com,https://www.example.com",
+    "TIMEZONE": "Asia/Dubai",
+    "COUNTRY_CODE": "971",
+    "LOCAL_MIN": "8",
+    "LOCAL_MAX": "9",
+    "COACH_PHONE": "971500000000"
+  },
+  "observability": { "enabled": true }
+}

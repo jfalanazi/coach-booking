@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sam · Personal Trainer in Your City</title>
+<meta name="description" content="Personal training in Your City with Sam, at your gym. Book on WhatsApp.">
+<meta name="theme-color" content="#F3F1EA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sam · Personal Trainer in Your City">
+<meta property="og:description" content="Your gym. Your goal. Your coach. Book on WhatsApp.">
+<meta property="og:image" content="coach.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Coach Sam">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F3F1EA;color:#111;font-family:'Archivo','IBM Plex Sans Arabic',system-ui,sans-serif}
+html[lang=ar] body{font-family:'IBM Plex Sans Arabic','Archivo',system-ui,sans-serif}
+a{color:#111;text-decoration:none}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+.logo{font-weight:900;font-stretch:70%;font-size:20px;letter-spacing:.02em;text-transform:uppercase;font-family:'Archivo',sans-serif}
+.logo i{font-style:normal;background:#C8F135;padding:0 4px;margin-inline-start:4px}
+.toggle{display:flex;gap:4px}
+.toggle button{font:700 13px 'Archivo','IBM Plex Sans Arabic',sans-serif;background:transparent;color:#111;border:1.5px solid #111;border-radius:10px;min-width:44px;height:36px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:#111;color:#F3F1EA}
+.hero{position:relative;margin:0 18px;border-radius:6px;overflow:hidden;aspect-ratio:354/430;max-height:68vh}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.tag{position:absolute;inset-inline-start:0;bottom:0;background:#C8F135;padding:10px 14px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:22px 18px 0;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-weight:900;font-stretch:68%;font-size:clamp(46px,14.5vw,60px);line-height:.92;text-transform:uppercase}
+html[lang=ar] h1{font-size:clamp(38px,11vw,48px);line-height:1.15;font-weight:700}
+.intro p{margin:0;font-size:16px;line-height:1.55;color:#3D3D3D}
+.chips{display:flex;gap:8px;padding:18px 18px 0;flex-wrap:wrap}
+.chips span{border:1.5px solid #111;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+h2{margin:0;font-weight:900;font-stretch:70%;font-size:30px;text-transform:uppercase}
+html[lang=ar] h2{font-size:26px;font-weight:700}
+.how{margin-top:34px;background:#111;color:#F3F1EA;padding:30px 18px;display:flex;flex-direction:column;gap:16px}
+.how .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.how .g div{background:#222220;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.how .n{font-weight:900;font-stretch:70%;font-size:30px;color:#C8F135;font-family:'Archivo',sans-serif}
+.how .g span:last-child{font-size:13px;line-height:1.4}
+section.pad{padding:32px 18px 0;display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-top:1.5px solid #111}
+.row:last-child{border-bottom:1.5px solid #111}
+.row strong{font-size:17px}.row span{font-size:13px;color:#55534C;text-align:end}
+.box{background:#fff;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.box strong{font-size:15px}.box span{font-size:14px;color:#3D3D3D;line-height:1.5}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.trial{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:16px 18px;border:1.5px dashed #111;border-radius:6px;background:#F3F1EA;color:#111;text-decoration:none}
+.trial .tag{align-self:flex-start;background:#C8F135;border:1.5px solid #111;padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.trial b{font-size:19px}
+.trial span{font-size:14px;color:#55534C}
+.trial .go{align-self:flex-start;margin-top:4px;font-weight:800;color:#111;border-bottom:2px solid #C8F135}
+.plans{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.plan{position:relative;background:#fff;border:1.5px solid #111;border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.plan.best{box-shadow:6px 6px 0 #C8F135}
+.plan .badge{position:absolute;top:-1.5px;inset-inline-end:14px;background:#C8F135;border:1.5px solid #111;border-top:0;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.plan .name{font-weight:900;font-stretch:70%;font-size:24px;text-transform:uppercase;font-family:'Archivo','IBM Plex Sans Arabic',sans-serif}
+html[lang=ar] .plan .name{font-weight:700;font-size:21px}
+.plan .price{display:flex;align-items:baseline;gap:6px;font-family:'Archivo',sans-serif;direction:ltr;justify-content:flex-start}
+html[lang=ar] .plan .price{justify-content:flex-end}
+.plan .price b{font-weight:900;font-stretch:75%;font-size:52px;line-height:1}
+.plan .price sup{font-size:20px;font-weight:800;align-self:flex-start;margin-top:6px}
+.plan .per{font-size:13px;color:#55534C}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.plan li{padding:9px 0;border-top:1px dashed #BDBAB0;font-size:14px}
+.plan a.book{height:50px;border-radius:6px;background:#111;color:#F3F1EA;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.plan.best a.book{background:#C8F135;color:#111;box-shadow:0 0 0 1.5px #111}
+.plans-note{font-size:12px;color:#55534C;margin-top:10px;line-height:1.5}
+.about p{margin:12px 0 0;font-size:15px;line-height:1.6;color:#3D3D3D}
+footer{padding:30px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.social{display:flex;align-items:center;justify-content:space-between}
+.social a.ig{width:44px;height:44px;border:1.5px solid #111;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.install{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:6px;padding:12px 14px;font:inherit;font-size:13px;color:#3D3D3D;width:100%;text-align:start;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,#F3F1EA 70%,rgba(243,241,234,0))}
+.bar a{max-width:456px;margin:0 auto;height:58px;border-radius:6px;background:#C8F135;color:#111;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-stretch:80%;font-size:18px;text-transform:uppercase;box-shadow:0 0 0 1.5px #111}
+html[lang=ar] .bar a{font-weight:700;font-size:17px}
+.bar a:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="logo">Sam<i>PT</i></span>
+  <div class="toggle" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ar" aria-pressed="false">ع</button>
+  </div>
+</header>
+
+<div class="hero">
+  <img src="coach.svg" alt="Sam" width="900" height="1246">
+  <div class="tag" data-t="tag">Your City · 1-on-1</div>
+</div>
+
+<div class="intro">
+  <h1 data-t="h1">Your gym.<br>Your goal.<br>Your coach.</h1>
+  <p data-t="intro">Personal training in Your City, built around you. I come to your gym and train you one-on-one.</p>
+</div>
+
+<div class="chips">
+  <span data-t="c1">At your gym</span>
+  <span data-t="c2">One-on-one</span>
+  <span>Arabic · English</span>
+</div>
+
+<section class="how">
+  <h2 data-t="howT">How it works</h2>
+  <div class="g">
+    <div><span class="n">1</span><span data-t="s1">Message me on WhatsApp</span></div>
+    <div><span class="n">2</span><span data-t="s2">We set your goal and plan</span></div>
+    <div><span class="n">3</span><span data-t="s3">Train at your gym</span></div>
+  </div>
+</section>
+
+<section class="pad" id="packages">
+  <h2 data-t="plansT">Packages</h2>
+  <a class="trial" href="/coach/b/book/?plan=1">
+    <span class="tag" data-t="trialTag">Free</span>
+    <b data-t="trialT">First assessment session</b>
+    <span data-t="trialD">We meet at your gym, check your level and set your goal. No commitment.</span>
+    <span class="go" data-t="trialB">Book it free</span>
+  </a>
+  <div class="plans">
+    <div class="plan">
+      
+      <span class="name" data-t="p8N">8 sessions</span>
+      <div class="price"><sup>$</sup><b>99</b><span class="per" data-t="month">/ month</span></div>
+      <span class="per" data-t="p8Per">≈ $28 per session</span>
+      <ul>
+        <li data-t="p8F">2 times a week</li>
+        <li data-t="p8V">Valid 35 days</li>
+        <li data-t="oneOnOne">One-on-one with Sam, at your gym</li>
+      </ul>
+      <a class="book" data-plan="p8" href="/coach/b/book/?plan=8" data-t="book">Book now</a>
+    </div>
+    <div class="plan best">
+      <span class="badge" data-t="best">Best value</span>
+      <span class="name" data-t="p12N">12 sessions</span>
+      <div class="price"><sup>$</sup><b>149</b><span class="per" data-t="month">/ month</span></div>
+      <span class="per" data-t="p12Per">≈ $22 per session</span>
+      <ul>
+        <li data-t="p12F">3 times a week</li>
+        <li data-t="p12V">Valid 40 days</li>
+        <li data-t="oneOnOne">One-on-one with Sam, at your gym</li>
+      </ul>
+      <a class="book" data-plan="p12" href="/coach/b/book/?plan=12" data-t="book">Book now</a>
+    </div>
+  </div>
+  <p class="plans-note" data-t="plansNote">Prices in US dollars. Your gym membership is not included.</p>
+</section>
+
+<section class="pad">
+  <h2 data-t="goalsT" style="margin-bottom:10px">Pick your goal</h2>
+  <div>
+    <div class="row"><strong data-t="g1">Lose fat</strong><span data-t="g1d">plan + habits</span></div>
+    <div class="row"><strong data-t="g2">Build muscle</strong><span data-t="g2d">progressive strength</span></div>
+    <div class="row"><strong data-t="g3">Get fit &amp; strong</strong><span data-t="g3d">conditioning</span></div>
+    <div class="row"><strong data-t="g4">Move better</strong><span data-t="g4d">mobility, back, knees</span></div>
+  </div>
+</section>
+
+<section class="pad about">
+  <h2 data-t="aboutT">Meet Sam</h2>
+  <p data-t="aboutP">Personal trainer in Your City. He works with each client one-on-one, around their goal, schedule and level.</p>
+</section>
+
+<section class="pad">
+  <h2 data-t="faqT">Quick answers</h2>
+  <div class="stack">
+    <div class="box"><strong data-t="q1">Can you train me at my gym?</strong><span data-t="a1">Yes, if your gym allows outside trainers. Tell me its name and we'll check.</span></div>
+    <div class="box"><strong data-t="q2">How do I start?</strong><span data-t="a2">Book your free assessment session. We meet at your gym and set your plan.</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="social">
+    <span style="font-size:13px;color:#55534C;direction:ltr">@your.handle</span>
+    <a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+  </div>
+  <button type="button" class="install" id="install">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9 11h6"/></svg>
+    <span data-t="install">Add this page to your home screen and open it like an app</span></button>
+</footer>
+</div>
+
+<div class="bar">
+  <a class="wa" href="#">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/></svg>
+    <span data-t="cta">Book on WhatsApp</span></a>
+</div>
+
+<script src="app/config.js"></script>
+<script>
+const WA=CONFIG.whatsapp;
+const T={
+ en:{tag:'Your City · 1-on-1',h1:'Your gym.<br>Your goal.<br>Your coach.',intro:"Personal training in Your City, built around you. I come to your gym and train you one-on-one.",c1:'At your gym',c2:'One-on-one',howT:'How it works',s1:'Message me on WhatsApp',s2:'We set your goal and plan',s3:'Train at your gym',goalsT:'Pick your goal',g1:'Lose fat',g1d:'plan + habits',g2:'Build muscle',g2d:'progressive strength',g3:'Get fit &amp; strong',g3d:'conditioning',g4:'Move better',g4d:'mobility, back, knees',aboutT:'Meet Sam',aboutP:'Personal trainer in Your City. He works with each client one-on-one, around their goal, schedule and level.',faqT:'Quick answers',q1:'Can you train me at my gym?',a1:"Yes, if your gym allows outside trainers. Tell me its name and we'll check.",q2:'How do I start?',a2:'Book your free assessment session. We meet at your gym and set your plan.',install:'Add this page to your home screen and open it like an app',installIOS:'On iPhone: tap Share, then “Add to Home Screen”.',cta:'Book on WhatsApp',msg:'Hi Sam, I saw your page and I’d like to ask about personal training.',title:'Sam · Personal Trainer in Your City',plansT:'Packages',best:'Best value',month:'/ month',p8N:'8 sessions',p8Per:'≈ $28 per session',p8F:'2 times a week',p8V:'Valid 35 days',p12N:'12 sessions',p12Per:'≈ $22 per session',p12F:'3 times a week',p12V:'Valid 40 days',oneOnOne:'One-on-one with Sam, at your gym',book:'Book now',trialTag:'Free',trialT:'First assessment session',trialD:'We meet at your gym, check your level and set your goal. No commitment.',trialB:'Book it free',plansNote:'Prices in US dollars. Your gym membership is not included.',p8Msg:'Hi Sam, I saw your page and I’d like to book the 8-session package ($99).',p12Msg:'Hi Sam, I saw your page and I’d like to book the 12-session package ($149).'},
+ ar:{tag:'مدينتك · تمرين فردي',h1:'ناديك.<br>هدفك.<br>مدرّبك.',intro:'تمرين شخصي بمدينتك على قدّك. بجيك عناديك ومنتمرّن سوا، واحد لواحد.',c1:'بناديك',c2:'تمرين فردي',howT:'كيف بتمشي',s1:'ابعتلي ع الواتساب',s2:'منحدد هدفك وخطتك',s3:'منتمرّن بناديك',goalsT:'اختار هدفك',g1:'نزول بالوزن',g1d:'خطة وعادات',g2:'بناء عضل',g2d:'قوة بتدريج',g3:'لياقة وقوة',g3d:'نفَس وتحمّل',g4:'حركة أريح',g4d:'مرونة، ظهر، ركب',aboutT:'تعرّف ع سامي',aboutP:'مدرّب شخصي بمدينتك. بيشتغل مع كل زبون على حدة، حسب هدفه ووقته ومستواه.',faqT:'أسئلة سريعة',q1:'فيك تدرّبني بنادي؟',a1:'إيه، إذا النادي بيسمح بمدرّب من برّا. قلّي اسمه ومنتأكد.',q2:'كيف منبلّش؟',a2:'احجز جلسة التقييم المجانية. منلتقى بناديك ومنحط خطتك.',install:'ضيف الصفحة ع شاشة تلفونك وبتفتح متل التطبيق',installIOS:'بالآيفون: اضغط زر المشاركة، بعدين «إضافة إلى الشاشة الرئيسية».',cta:'احجز ع الواتساب',msg:'مرحبا سامي، شفت صفحتك وبدي اسأل عن التمرين الشخصي.',title:'سامي · مدرّب شخصي في مدينتك',plansT:'الباقات',best:'الأوفر',month:'/ بالشهر',p8N:'٨ جلسات',p8Per:'تقريبًا $28 للجلسة',p8F:'مرتين بالأسبوع',p8V:'صالحة ٣٥ يوم',p12N:'١٢ جلسة',p12Per:'تقريبًا $22 للجلسة',p12F:'٣ مرات بالأسبوع',p12V:'صالحة ٤٠ يوم',oneOnOne:'تمرين فردي مع سامي، بناديك',book:'احجز هلق',trialTag:'مجانية',trialT:'جلسة تقييم أولى',trialD:'منلتقى بناديك، منشوف مستواك ومنحدد هدفك. بلا أي التزام.',trialB:'احجزها ببلاش',plansNote:'الأسعار بالدولار. اشتراك النادي مش ضمن الباقة.',p8Msg:'مرحبا سامي، شفت صفحتك وبدي احجز باقة ٨ جلسات ($99).',p12Msg:'مرحبا سامي، شفت صفحتك وبدي احجز باقة ١٢ جلسة ($149).'}
+};
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+function setLang(l){
+ const d=T[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.title=d.title;
+ document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;if(d[k]!=null)el.innerHTML=d[k];});
+ document.querySelectorAll('a.wa').forEach(a=>a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(d.msg));
+ 
+ document.querySelectorAll('.toggle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+ try{localStorage.setItem('coachLangB',l)}catch(e){}
+ window._lang=l;
+}
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+document.getElementById('install').addEventListener('click',()=>{
+ if(deferred){deferred.prompt();deferred=null;return;}
+ document.querySelector('#install [data-t]').textContent=T[window._lang].installIOS;
+});
+const q=new URLSearchParams(location.search).get('lang');
+let saved=null;try{saved=localStorage.getItem('coachLangB')}catch(e){}
+setLang(q==='en'||q==='ar'?q:(saved||'en'));
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>

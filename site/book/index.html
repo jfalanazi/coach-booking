@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>احجز مع سامي</title>
+<meta name="theme-color" content="#F3F1EA">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app/app.css">
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top"><a class="logo" href="../">Sam<i>PT</i></a><button class="langbtn" id="lang" type="button">English</button></div>
+  <div class="spin" id="loading">…</div>
+</div>
+<script src="../app/config.js"></script>
+<script src="../app/core.js"></script>
+<script>
+const T = {
+  ar: { other: 'English', title: 'احجز باقتك', sub: 'بتختار مرة وحدة الأيام والوقت، وسامي بيثبّت كل الجلسات.', plan: 'الباقة', s1: 'جلسة تقييم', d1: 'مجانية · أول مرة بس', s8: '٨ جلسات', s12: '١٢ جلسة', d8: '$99 · مرتين بالأسبوع', d12: '$149 · ٣ مرات بالأسبوع',
+    days: n => n === 1 ? 'أي يوم؟' : `أي أيام؟ اختار ${n === 2 ? 'يومين' : '٣ أيام'}`, times: 'أي وقت بكل يوم؟', timesHint: 'بيطلعلك بس الأوقات اللي سامي فاضي فيها.', gym: 'ناديك', gymPh: 'اسم النادي والمنطقة',
+    gymHint: 'سامي بيدرّب بناديك. بيتأكد إذا النادي بيسمح بمدرّب من برّا.', you: 'اسمك ورقمك ع الواتساب', namePh: 'اسمك', consent: 'موافق إن سامي يحتفظ باسمي ورقمي لتنظيم المواعيد بس.',
+    send: 'ابعت الطلب لسامي', policy: h => `الإلغاء قبل أقل من ${h} ساعة بينحسب جلسة.`, sending: 'عم نبعت…',
+    errs: { trial_used: 'أخدت جلسة التقييم المجانية من قبل. اختار باقة.', plan: 'اختار باقة.', slots: 'اختار الأيام والوقت لكل يوم.', taken: 'في وقت انحجز هلق. اختار وقت تاني.', name: 'اكتب اسمك.', phone: 'رقم الواتساب مش مزبوط.', gym: 'اكتب اسم ناديك.', consent: 'لازم توافق ع السطر الأخير.', network: 'في مشكلة بالإنترنت. جرّب كمان مرة.', server: 'صار في خطأ. جرّب كمان مرة.' },
+    doneT: 'انبعت طلبك ✓', doneS: 'سامي بيشوف طلبك وبيرد عليك. خبّره هلق ع الواتساب ليشوفه أسرع.', tell: 'خبّر سامي ع الواتساب', mine: 'افتح صفحتي', save: 'احفظ صفحتك: هيدا رابطك الخاص، ما بدك كلمة سر.',
+    existing: 'عندك طلب مفتوح من قبل. سامي بيرد عليك ع الواتساب.',
+    waMsg: (n, p, sl, g, id) => `مرحبا سامي، أنا ${n}. بعتلك طلب حجز رقم ${id}:\n${p === 1 ? 'جلسة التقييم المجانية' : 'باقة ' + p + ' جلسات'}\n${sl}\nالنادي: ${g}` },
+  en: { other: 'عربي', title: 'Book your package', sub: 'Pick your days and time once. Sam confirms all your sessions.', plan: 'Package', s1: 'Assessment', d1: 'Free · first time only', s8: '8 sessions', s12: '12 sessions', d8: '$99 · twice a week', d12: '$149 · 3 times a week',
+    days: n => n === 1 ? 'Which day?' : `Which days? Pick ${n}`, times: 'What time each day?', timesHint: 'Only the times Sam is free are shown.', gym: 'Your gym', gymPh: 'Gym name and area',
+    gymHint: 'Sam trains you at your gym. He checks that it allows outside trainers.', you: 'Your name and WhatsApp number', namePh: 'Your name', consent: 'I agree that Sam keeps my name and number only to arrange sessions.',
+    send: 'Send request to Sam', policy: h => `Cancelling less than ${h} hours before counts as a session.`, sending: 'Sending…',
+    errs: { trial_used: 'You already had your free assessment. Pick a package.', plan: 'Pick a package.', slots: 'Pick your days and a time for each day.', taken: 'One of those times was just booked. Pick another.', name: 'Write your name.', phone: 'That WhatsApp number looks wrong.', gym: 'Write your gym name.', consent: 'Please tick the last line.', network: 'Connection problem. Try again.', server: 'Something went wrong. Try again.' },
+    doneT: 'Request sent ✓', doneS: 'Sam will check it and reply. Tell him on WhatsApp now so he sees it sooner.', tell: 'Tell Sam on WhatsApp', mine: 'Open my page', save: 'Save your page: it’s your private link, no password needed.',
+    existing: 'You already have an open request. Sam will reply on WhatsApp.',
+    waMsg: (n, p, sl, g, id) => `Hi Sam, it's ${n}. I sent you booking request #${id}:\n${p === 1 ? 'Free assessment session' : p + '-session package'}\n${sl}\nGym: ${g}` },
+};
+const q = new URLSearchParams(location.search);
+let lang = q.get('lang') === 'en' ? 'en' : (localStorage.getItem('coachLangB') === 'en' ? 'en' : 'ar');
+const st = { plan: q.get('plan') === '8' ? 8 : q.get('plan') === '1' ? 1 : 12, days: [], times: {}, cfg: null, name: '', phone: '', gym: '', consent: false };
+
+function setLang(l) {
+  lang = l; try { localStorage.setItem('coachLangB', l); } catch (e) {}
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('#lang').textContent = T[l].other; render();
+}
+$('#lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+
+function perWeek() { return st.cfg.plans[st.plan].perWeek; }
+function render() {
+  if (!st.cfg) return;
+  const t = T[lang];
+  const old = $('#form'); if (old) old.remove();
+  const f = el(`<div id="form">
+    <h1>${t.title}</h1><p class="sub">${t.sub}</p>
+    <span class="lbl">${t.plan}</span>
+    <div class="plans">
+      <button type="button" class="plan" data-plan="1" aria-pressed="${st.plan === 1}"><b>${t.s1}</b><span class="sub small">${t.d1}</span></button>
+      <button type="button" class="plan" data-plan="8" aria-pressed="${st.plan === 8}"><b>${t.s8}</b><span class="sub small">${t.d8}</span></button>
+      <button type="button" class="plan" data-plan="12" aria-pressed="${st.plan === 12}"><b>${t.s12}</b><span class="sub small">${t.d12}</span></button>
+    </div>
+    <span class="lbl">${t.days(perWeek())}</span>
+    <div class="chips" id="days">${WEEK_ORDER.map(wd => `<button type="button" class="chip" data-wd="${wd}" aria-pressed="${st.days.includes(wd)}" ${st.cfg.slots[wd].some(s => s.free) ? '' : 'disabled'}>${DAYS[lang][wd]}</button>`).join('')}</div>
+    <div id="times"></div>
+    <span class="lbl">${t.gym}</span>
+    <input type="text" id="gym" maxlength="80" placeholder="${t.gymPh}" value="${esc(st.gym)}" autocomplete="off">
+    <p class="sub small" style="margin-top:6px">${t.gymHint}</p>
+    <span class="lbl">${t.you}</span>
+    <input type="text" id="name" maxlength="60" placeholder="${t.namePh}" value="${esc(st.name)}" autocomplete="name">
+    <div class="phone" style="margin-top:10px"><span>+${CONFIG.countryCode}</span><input type="tel" id="phone" inputmode="tel" placeholder="50 123 4567" value="${esc(st.phone)}" autocomplete="tel-national"></div>
+    <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <label class="check"><input type="checkbox" id="consent" ${st.consent ? 'checked' : ''}><span>${t.consent}</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <p class="sub small center">${t.policy(st.cfg.lateCancelHours)}</p>
+  </div>`);
+  $('#app').appendChild(f);
+  let s = $('#sendbar'); if (s) s.remove();
+  s = el(`<div class="stick" id="sendbar"><div><button type="button" class="btn lime" id="send">${t.send}</button></div></div>`);
+  document.body.appendChild(s);
+  renderTimes();
+  f.querySelectorAll('.plan').forEach(b => b.onclick = () => { st.plan = Number(b.dataset.plan); st.days = st.days.slice(0, perWeek()); render(); });
+  f.querySelectorAll('#days .chip').forEach(b => b.onclick = () => {
+    const wd = Number(b.dataset.wd);
+    if (st.days.includes(wd)) st.days = st.days.filter(x => x !== wd);
+    else { if (st.days.length >= perWeek()) st.days.shift(); st.days.push(wd); }
+    f.querySelectorAll('#days .chip').forEach(c => c.setAttribute('aria-pressed', st.days.includes(Number(c.dataset.wd))));
+    renderTimes();
+  });
+  ['gym', 'name', 'phone'].forEach(id => $('#' + id).oninput = e => { st[id] = e.target.value; });
+  $('#consent').onchange = e => { st.consent = e.target.checked; };
+  $('#send').onclick = send;
+}
+function renderTimes() {
+  const t = T[lang]; const box = $('#times');
+  const days = WEEK_ORDER.filter(wd => st.days.includes(wd));
+  if (!days.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<span class="lbl">${t.times}</span>` + days.map(wd => `<div class="dayrow"><b>${DAYS[lang][wd]}</b><div class="chips">${
+    st.cfg.slots[wd].map(s => `<button type="button" class="chip" data-wd="${wd}" data-time="${s.time}" aria-pressed="${st.times[wd] === s.time}" ${s.free ? '' : 'disabled'}>${fmtTime(s.time, lang)}</button>`).join('')
+  }</div></div>`).join('') + `<p class="sub small">${t.timesHint}</p>`;
+  box.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    st.times[b.dataset.wd] = b.dataset.time;
+    box.querySelectorAll(`.chip[data-wd="${b.dataset.wd}"]`).forEach(c => c.setAttribute('aria-pressed', c.dataset.time === b.dataset.time));
+  });
+}
+async function send() {
+  const t = T[lang]; const err = $('#err');
+  const slots = st.days.filter(wd => st.times[wd]).map(wd => ({ wd, time: st.times[wd] }));
+  let e = null;
+  if (slots.length !== perWeek()) e = 'slots';
+  else if (!st.gym.trim()) e = 'gym';
+  else if (!st.name.trim()) e = 'name';
+  else if (st.phone.replace(/\D/g, '').length < 7) e = 'phone';
+  else if (!st.consent) e = 'consent';
+  if (e) { err.textContent = t.errs[e]; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const btn = $('#send'); btn.disabled = true; btn.textContent = t.sending; err.textContent = '';
+  const r = await api('/api/request', { body: { plan: st.plan, slots, gym: st.gym, name: st.name, phone: st.phone, consent: true, lang, website: $('#website').value } });
+  btn.disabled = false; btn.textContent = t.send;
+  if (!r.ok) {
+    err.textContent = t.errs[r.error] || t.errs.server;
+    if (r.error === 'taken') { st.cfg = await api('/api/config'); st.times = {}; render(); $('#err').textContent = t.errs.taken; }
+    return;
+  }
+  done(r, slots);
+}
+function done(r, slots) {
+  const t = T[lang];
+  $('#form').remove(); $('#sendbar').remove();
+  const link = ME_URL + '#t=' + r.token;
+  const slotLines = WEEK_ORDER.filter(wd => slots.some(s => s.wd === wd)).map(wd => slotText(slots.find(s => s.wd === wd), lang)).join('\n');
+  const msg = t.waMsg(st.name.trim(), st.plan, slotLines, st.gym.trim(), r.requestId);
+  $('#app').appendChild(el(`<div>
+    <div class="card accent" style="margin-top:10px">
+      <div class="big">✓</div>
+      <h1 style="margin:0">${r.existing ? '' : t.doneT}</h1>
+      <p class="sub">${r.existing ? t.existing : t.doneS}</p>
+      <a class="btn wa" href="${waLink(st.cfg.coachPhone, msg)}">${t.tell}</a>
+    </div>
+  </div>`));
+  try { localStorage.setItem('coachMyLink', link); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+(async () => {
+  st.cfg = await api('/api/config');
+  $('#loading').remove();
+  if (!st.cfg.ok) { $('#app').appendChild(el(`<div class="empty">${T[lang].errs.network}</div>`)); return; }
+  setLang(lang);
+})();
+</script>
+</body>
+</html>
